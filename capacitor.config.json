@@ -1,0 +1,6 @@
+{
+  "appId": "com.musicbanho.app",
+  "appName": "Banho no Tempo",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

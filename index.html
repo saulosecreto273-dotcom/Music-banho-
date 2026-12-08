@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banho no Tempo</title>
+<style>
+  body{font:18px Arial,sans-serif;background:#eaf7f5;color:#173b3b;
+       text-align:center;padding:24px;max-width:480px;margin:auto}
+  main{background:white;border-radius:20px;padding:22px;box-shadow:0 4px 18px #0001}
+  button,input{font:inherit;padding:12px;margin:8px;border-radius:12px}
+  button{border:0;background:#168c83;color:white}
+  #tempo{font-size:56px;font-weight:bold;margin:20px}
+</style>
+<main>
+  <h1>🚿 Banho no Tempo</h1>
+  <p>Escolha quanto tempo quer usar:</p>
+  <select id="minutos">
+    <option value="5">5 minutos</option><option value="8" selected>8 minutos</option>
+    <option value="10">10 minutos</option><option value="12">12 minutos</option>
+  </select>
+  <p><input id="musica" type="file" accept="audio/*"></p>
+  <audio id="audio" controls></audio>
+  <div id="tempo">08:00</div>
+  <button id="inicio">Começar banho</button>
+  <button id="parar">Terminei</button>
+  <p id="pontos">⭐ Pontos: 0</p>
+  <p id="mensagem">Escolha uma música e comece quando estiver pronto.</p>
+</main>
+<script>
+let restante=480, intervalo=null, iniciou=0;
+const $=id=>document.getElementById(id);
+function mostrar(){
+  $("tempo").textContent=String(Math.floor(restante/60)).padStart(2,"0")+":"+
+    String(restante%60).padStart(2,"0");
+}
+function atualizarPontos(){
+  $("pontos").textContent="⭐ Pontos: "+(localStorage.pontosBanho||0);
+}
+$("minutos").onchange=()=>{if(!intervalo){restante=+$("minutos").value*60;mostrar()}};
+$("musica").onchange=()=>{
+  if($("musica").files[0]) $("audio").src=URL.createObjectURL($("musica").files[0]);
+};
+$("inicio").onclick=()=>{
+  if(intervalo)return;
+  restante=+$("minutos").value*60; iniciou=Date.now(); mostrar();
+  $("mensagem").textContent="Bom banho! A música pode precisar de um toque para começar.";
+  $("audio").play().catch(()=>{});
+  intervalo=setInterval(()=>{
+    restante--; mostrar();
+    if(restante<=0){clearInterval(intervalo);intervalo=null;
+      $("mensagem").textContent="O tempo acabou. Na próxima, tente terminar antes!"}
+  },1000);
+};
+$("parar").onclick=()=>{
+  if(!intervalo)return;
+  clearInterval(intervalo);intervalo=null;$("audio").pause();
+  if(restante>0){
+    localStorage.pontosBanho=(+(localStorage.pontosBanho||0))+1;
+    $("mensagem").textContent="Mandou bem: ganhou 1 ponto! 🎉";
+  }else $("mensagem").textContent="Banho finalizado!";
+  restante=+$("minutos").value*60;mostrar();atualizarPontos();
+};
+mostrar();atualizarPontos();
+</script>
+</html>

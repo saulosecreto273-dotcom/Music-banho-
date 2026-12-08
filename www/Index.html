@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banho no Tempo</title>
+<style>
+  :root{
+    --teal-dark:#0f3d3a;
+    --teal:#149a8c;
+    --teal-light:#5fd4c4;
+    --bg-top:#e3f7f3;
+    --bg-bottom:#cdeee8;
+    --card:#ffffff;
+    --shadow:0 12px 30px -10px rgba(15,61,58,.25);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Arial,sans-serif;
+    min-height:100vh;
+    background:linear-gradient(180deg,var(--bg-top),var(--bg-bottom));
+    color:var(--teal-dark);
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 48px;
+  }
+  main{
+    width:100%;
+    max-width:420px;
+  }
+  .brand{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .brand .emoji{
+    font-size:46px;
+    display:block;
+    filter:drop-shadow(0 6px 10px rgba(15,61,58,.2));
+  }
+  .brand h1{
+    font-size:26px;
+    margin:6px 0 0;
+    font-weight:800;
+    letter-spacing:-.3px;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:26px;
+    padding:24px 22px 28px;
+    box-shadow:var(--shadow);
+  }
+
+  .field-label{
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--teal);
+    margin:0 0 8px;
+  }
+
+  .select-wrap{
+    position:relative;
+    margin-bottom:18px;
+  }
+  select{
+    width:100%;
+    appearance:none;
+    -webkit-appearance:none;
+    font:600 16px inherit;
+    color:var(--teal-dark);
+    background:#f1faf8;
+    border:2px solid #d7ece8;
+    border-radius:14px;
+    padding:13px 40px 13px 16px;
+  }
+  select:focus{outline:none;border-color:var(--teal)}
+  .select-wrap::after{
+    content:"";
+    position:absolute;
+    right:16px;top:50%;
+    width:10px;height:10px;
+    border-right:2px solid var(--teal);
+    border-bottom:2px solid var(--teal);
+    transform:translateY(-65%) rotate(45deg);
+    pointer-events:none;
+  }
+
+  .music-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#f1faf8;
+    border:2px dashed #bfe3dc;
+    border-radius:14px;
+    padding:12px 14px;
+    margin-bottom:22px;
+  }
+  .music-row .note{font-size:20px;flex-shrink:0}
+  .music-row label{
+    font-size:14px;
+    font-weight:700;
+    color:var(--teal);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .music-row #nome-arquivo{
+    font-size:13px;
+    color:#5c7b78;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  input[type=file]{display:none}
+  audio{
+    width:100%;
+    margin-bottom:6px;
+    border-radius:12px;
+    accent-color:var(--teal);
+  }
+
+  .timer-ring{
+    position:relative;
+    width:200px;
+    height:200px;
+    margin:14px auto 20px;
+  }
+  .timer-ring svg{transform:rotate(-90deg)}
+  .timer-ring .track{fill:none;stroke:#e4f3f0;stroke-width:12}
+  .timer-ring .progress{
+    fill:none;
+    stroke:var(--teal);
+    stroke-width:12;
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear;
+  }
+  #tempo{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:44px;
+    font-weight:800;
+    letter-spacing:-1px;
+  }
+
+  .buttons{
+    display:flex;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  button{
+    flex:1;
+    font:700 16px inherit;
+    padding:15px 10px;
+    border-radius:16px;
+    border:0;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
+  }
+  button:active{transform:scale(.96)}
+  #inicio{
+    background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+    color:#fff;
+    box-shadow:0 8px 18px -6px rgba(20,154,140,.6);
+  }
+  #inicio:disabled{opacity:.5;box-shadow:none}
+  #parar{
+    background:#fff;
+    color:var(--teal-dark);
+    border:2px solid #d7ece8;
+  }
+  #parar:disabled{opacity:.4}
+
+  .status-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:#fff8e6;
+    border-radius:14px;
+    padding:10px 14px;
+    margin-bottom:14px;
+    font-weight:700;
+    color:#8a6a00;
+  }
+  #pontos{margin:0;font-size:15px}
+
+  #mensagem{
+    text-align:center;
+    font-size:14px;
+    color:#4a6a67;
+    margin:0;
+    line-height:1.4;
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <span class="emoji">🚿</span>
+    <h1>Banho no Tempo</h1>
+  </div>
+
+  <div class="card">
+    <p class="field-label">Duração</p>
+    <div class="select-wrap">
+      <select id="minutos">
+        <option value="5">5 minutos</option>
+        <option value="8" selected>8 minutos</option>
+        <option value="10">10 minutos</option>
+        <option value="12">12 minutos</option>
+      </select>
+    </div>
+
+    <div class="music-row">
+      <span class="note">🎵</span>
+      <label for="musica">Escolher música</label>
+      <span id="nome-arquivo">Nenhum arquivo escolhido</span>
+      <input id="musica" type="file" accept="audio/*">
+    </div>
+    <audio id="audio" controls></audio>
+
+    <div class="timer-ring">
+      <svg viewBox="0 0 200 200" width="200" height="200">
+        <circle class="track" cx="100" cy="100" r="88"></circle>
+        <circle class="progress" id="anel" cx="100" cy="100" r="88"></circle>
+      </svg>
+      <div id="tempo">08:00</div>
+    </div>
+
+    <div class="buttons">
+      <button id="inicio">Começar banho</button>
+      <button id="parar" disabled>Terminei</button>
+    </div>
+
+    <div class="status-row">
+      <span>⭐</span>
+      <p id="pontos">Pontos: 0</p>
+    </div>
+
+    <p id="mensagem">Escolha uma música e comece quando estiver pronto.</p>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const RAIO=88, CIRCUNF=2*Math.PI*RAIO;
+$("anel").style.strokeDasharray=CIRCUNF;
+
+let total=480, restante=480, intervalo=null;
+
+function mostrar(){
+  $("tempo").textContent=String(Math.floor(restante/60)).padStart(2,"0")+":"+
+    String(restante%60).padStart(2,"0");
+  const fracaoRestante=restante/total;
+  $("anel").style.strokeDashoffset=CIRCUNF*(1-fracaoRestante);
+}
+function atualizarPontos(){
+  $("pontos").textContent="Pontos: "+(localStorage.pontosBanho||0);
+}
+function setRodando(rodando){
+  $("inicio").disabled=rodando;
+  $("parar").disabled=!rodando;
+  $("minutos").disabled=rodando;
+}
+
+$("minutos").onchange=()=>{
+  if(!intervalo){ total=restante=+$("minutos").value*60; mostrar(); }
+};
+
+$("musica").onchange=()=>{
+  const f=$("musica").files[0];
+  if(f){
+    $("audio").src=URL.createObjectURL(f);
+    $("nome-arquivo").textContent=f.name;
+  }
+};
+
+$("inicio").onclick=()=>{
+  if(intervalo)return;
+  total=restante=+$("minutos").value*60; mostrar();
+  setRodando(true);
+  $("mensagem").textContent="Bom banho! A música pode precisar de um toque para começar.";
+  $("audio").play().catch(()=>{});
+  intervalo=setInterval(()=>{
+    restante--; mostrar();
+    if(restante<=0){
+      clearInterval(intervalo); intervalo=null;
+      setRodando(false);
+      $("mensagem").textContent="O tempo acabou. Na próxima, tente terminar antes!";
+    }
+  },1000);
+};
+
+$("parar").onclick=()=>{
+  if(!intervalo)return;
+  clearInterval(intervalo); intervalo=null;
+  $("audio").pause();
+  setRodando(false);
+  if(restante>0){
+    localStorage.pontosBanho=(+(localStorage.pontosBanho||0))+1;
+    $("mensagem").textContent="Mandou bem: ganhou 1 ponto! 🎉";
+  }else{
+    $("mensagem").textContent="Banho finalizado!";
+  }
+  total=restante=+$("minutos").value*60; mostrar(); atualizarPontos();
+};
+
+mostrar(); atualizarPontos();
+</script>
+</body>
+  </html>
